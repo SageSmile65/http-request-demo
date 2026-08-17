@@ -46,10 +46,10 @@ public class UserController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get user by ID", description = "Returns a single user for the given ID. Throws 404 if not found.")
-    public ResponseEntity<UserResponse> getUser(@PathVariable(name = "id") int userId) {
+    public ResponseEntity<User> getUser(@PathVariable(name = "id") int userId) {
         return ResponseEntity.ok()
                 .header("something", "good")
-                .body(userMapper.toUserResponse(userService.getUserById(userId)));
+                .body((userService.getUserById(userId)));
     }
 
     @PostMapping

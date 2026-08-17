@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
@@ -30,7 +31,12 @@ public class UserService {
 
     public List<User> getAllUsers() {
         log.info("Fetching all users");
+        String cacheKey = "users:"+"all";
+        if(cacheKey != null) {
+            return objectMapper.readValue(cacheKey, new TypeReference<List<User>>(){});
+        }
         List<User> users = userRepository.findAll();
+        redisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(users),Duration.ofMinutes(10));
         log.info("Total users found: {}", users.size());
         return users;
     }
