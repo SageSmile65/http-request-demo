@@ -3,11 +3,16 @@ package com.engineeringdigest.http_request_demo.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.io.Serializable;
 import java.util.List;
 @Data
 @Entity
 @Table(name = "tags")
-public class Tag {
+public class Tag implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

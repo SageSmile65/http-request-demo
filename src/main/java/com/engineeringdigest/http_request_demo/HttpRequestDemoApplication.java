@@ -9,5 +9,4 @@ public class HttpRequestDemoApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(HttpRequestDemoApplication.class, args);
 	}
-
 }
