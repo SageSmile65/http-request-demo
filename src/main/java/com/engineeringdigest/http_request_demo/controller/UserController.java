@@ -36,6 +36,7 @@ public class UserController {
 
 
     private  final UserService userService;
+    private final UserMapper userMapper;
 
     @GetMapping
     @Operation(summary = "Get all users", description = "Returns a list of all users in the system")
@@ -45,10 +46,10 @@ public class UserController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get user by ID", description = "Returns a single user for the given ID. Throws 404 if not found.")
-    public ResponseEntity<User> getUser(@PathVariable(name = "id") int userId) {
+    public ResponseEntity<UserResponse> getUser(@PathVariable(name = "id") int userId) {
         return ResponseEntity.ok()
                 .header("something", "good")
-                .body(userService.getUserById(userId));
+                .body(userMapper.toUserResponse(userService.getUserById(userId)));
     }
 
     @PostMapping

@@ -9,9 +9,9 @@ import com.engineeringdigest.http_request_demo.model.User;
 import com.engineeringdigest.http_request_demo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.util.List;
@@ -25,7 +25,8 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    private final RedisTemplate redisTemplate;
+    private final StringRedisTemplate redisTemplate;
+    private final ObjectMapper objectMapper;
 
     public List<User> getAllUsers() {
         log.info("Fetching all users");
@@ -36,17 +37,19 @@ public class UserService {
 
     public User getUserById(int userId){
         String cacheKey = "user:"+userId;
-        Object value = redisTemplate.opsForValue().get(cacheKey);
+        String value = redisTemplate.opsForValue().get(cacheKey);
         if(value  != null){
-            return (User) value;
+            return objectMapper.readValue(value, User.class);
         }
         User user = userRepository.findById(userId).orElse(null);
+
+
         if (user == null) {
             log.warn("User not found with id: {}", userId);
             throw new ResourceNotFoundException(
                     "User with id " + userId + " not found");
         }
-        redisTemplate.opsForValue().set(cacheKey, user, Duration.ofMinutes(10));
+        redisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(user), Duration.ofMinutes(10));
 
 
         log.info("User found: {}", user.getName());

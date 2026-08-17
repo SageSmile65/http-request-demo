@@ -3,9 +3,11 @@ package com.engineeringdigest.http_request_demo.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
-public class UserResponse {
+public class UserResponse  {
     private int id;
     private String name;
     private int age;
