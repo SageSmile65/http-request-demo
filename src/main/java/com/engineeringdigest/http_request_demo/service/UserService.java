@@ -9,6 +9,8 @@ import com.engineeringdigest.http_request_demo.model.User;
 import com.engineeringdigest.http_request_demo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.type.TypeReference;
@@ -16,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -29,39 +32,31 @@ public class UserService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
 
-    public List<User> getAllUsers() {
+    @Cacheable(value = "users", key = "'all'")
+    public List<UserResponse> getAllUsers() {
         log.info("Fetching all users");
-        String cacheKey = "users:"+"all";
-        if(cacheKey != null) {
-            return objectMapper.readValue(cacheKey, new TypeReference<List<User>>(){});
-        }
         List<User> users = userRepository.findAll();
-        redisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(users),Duration.ofMinutes(10));
         log.info("Total users found: {}", users.size());
-        return users;
+        List<UserResponse> userResponses = users.stream().map(userMapper::toUserResponse).collect(Collectors.toList());
+        return userResponses;
     }
 
-    public User getUserById(int userId){
+    @Cacheable(value = "user", key = "#userId")
+    public UserResponse getUserById(int userId){
         String cacheKey = "user:"+userId;
-        String value = redisTemplate.opsForValue().get(cacheKey);
-        if(value  != null){
-            return objectMapper.readValue(value, User.class);
-        }
         User user = userRepository.findById(userId).orElse(null);
-
 
         if (user == null) {
             log.warn("User not found with id: {}", userId);
             throw new ResourceNotFoundException(
                     "User with id " + userId + " not found");
         }
-        redisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(user), Duration.ofMinutes(10));
-
 
         log.info("User found: {}", user.getName());
-        return user;
+        return userMapper.toUserResponse(user);
     }
 
+    @CacheEvict(value = "users",key="'all'")
     public UserResponse createUser(UserRequest userRequest) {
         log.info("Creating new user with name: {}", userRequest.getName());
         User user = userMapper.toUser(userRequest);
