@@ -10,7 +10,9 @@ import com.engineeringdigest.http_request_demo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
@@ -22,6 +24,8 @@ public class UserService {
     private final UserMapper userMapper;
 
     private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
+    private final KafkaTemplate<String, String> kafkaTemplate;
 
     public List<User> getAllUsers() {
         log.info("Fetching all users");
@@ -46,6 +50,18 @@ public class UserService {
         User user = userMapper.toUser(userRequest);
         UserResponse response = userMapper.toUserResponse(userRepository.save(user));
         log.info("User created successfully with id: {}", response.getId());
+        String key = String.valueOf(response.getId());
+        String event =  objectMapper.writeValueAsString(response);
+        kafkaTemplate.send("user-events", key, event).whenComplete((res, ex) -> {
+            if (ex != null) {
+                log.error("Error while sending event: {}", ex.getMessage());
+            }
+            else{
+                log.info("Event published to partition {} at offset {}",
+                        res.getRecordMetadata().partition(), res.getRecordMetadata().offset());
+            }
+        });
+
         return response;
     }
 
