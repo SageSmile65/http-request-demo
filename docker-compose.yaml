@@ -2,12 +2,13 @@ services:
   rabbitmq:
     image: rabbitmq:4.1-management
     container_name : rabbitMq
+    hostname: rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBIT_MQ_DEFAULT_USER: admin
-      RABIT_MQ_DEFAULT_PASS: admin
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 

@@ -54,7 +54,7 @@ public class UserService {
 
         //sending user.created event to notification queue
         String event = "USER_CREATED | id=" + response.getId() + " | name=" + response.getName();
-        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, "user.create", event);
+        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, "user.created", event);
         log.info("Published user.created event to exchange: {}", RabbitMQConfig.EXCHANGE_NAME);
         return response;
     }
