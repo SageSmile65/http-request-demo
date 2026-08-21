@@ -10,9 +10,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    private static final String EXCHANGE_NAME = "user.exchange";
-    private static final String NOTIFICATION_QUEUE = "user.notification.queue";
-    private static final String ANALYTICS_QUEUE = "user.analysis.queue";
+    public static final String EXCHANGE_NAME = "user.exchange";
+    public static final String NOTIFICATION_QUEUE = "user.notification.queue";
+    public static final String ANALYTICS_QUEUE = "user.analysis.queue";
 
     @Bean
     public TopicExchange userExchange() {
