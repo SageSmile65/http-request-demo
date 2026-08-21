@@ -5,6 +5,8 @@ springdoc:
     path: /api-docs-ui
 
 spring:
+
+  #configurations for JDBC---------------->
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
@@ -12,6 +14,15 @@ spring:
     password: ''
   application:
     name: http-request-demo
+
+  #configurations for rabbit mq------------>
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin
+
+  #configurations for hibernate------------->
   jpa:
     properties:
       hibernate:
