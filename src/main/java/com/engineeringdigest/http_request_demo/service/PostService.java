@@ -1,9 +1,12 @@
 package com.engineeringdigest.http_request_demo.service;
 
+import com.engineeringdigest.http_request_demo.document.PostDocument;
 import com.engineeringdigest.http_request_demo.exception.ResourceNotFoundException;
 import com.engineeringdigest.http_request_demo.model.Post;
+import com.engineeringdigest.http_request_demo.model.Tag;
 import com.engineeringdigest.http_request_demo.model.User;
 import com.engineeringdigest.http_request_demo.repository.PostRepository;
+import com.engineeringdigest.http_request_demo.repository.PostSearchRepository;
 import com.engineeringdigest.http_request_demo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,9 @@ public class PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
 
+    //importing the elastic search repository for saving and searching
+    private final PostSearchRepository postSearchRepository;
+
     public Post createPost(int userId, String title, String content) {
         log.info("Creating post for userId: {}", userId);
         User user = userRepository.findById(userId)
@@ -27,7 +33,29 @@ public class PostService {
         post.setTitle(title);
         post.setContent(content);
         post.setUser(user);
-        return postRepository.save(post);
+        Post savedPost =  postRepository.save(post);
+
+        //creating and saving a post document
+        PostDocument postDocument = PostDocument.builder()
+                .id(String.valueOf(savedPost.getId()))
+                .title(savedPost.getTitle())
+                .content(savedPost.getContent())
+                .tags(savedPost.getTags() != null ? savedPost.getTags().stream().map(Tag::getName).toList(): null)
+                .createdAt(savedPost.getCreatedAt())
+                .authorName(savedPost.getUser() != null ? savedPost.getUser().getName() : null)
+                .build();
+        postSearchRepository.save(postDocument);
+        log.info("Created post for userId: {}", userId);
+        return  savedPost;
+    }
+
+    //methods for searching
+    public List<PostDocument> searchPosts(String query){
+        return postSearchRepository.findByTitleOrContent(query, query);
+    }
+
+    public List<PostDocument> searchByTag(String tag) {
+        return postSearchRepository.findByTags(tag);
     }
 
     public List<Post> getPostsByUser(int userId) {

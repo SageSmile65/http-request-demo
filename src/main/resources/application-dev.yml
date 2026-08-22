@@ -12,6 +12,11 @@ spring:
     password: 'Freedom@0'
   application:
     name: http-request-demo
+
+  #configurations for elastic search ----------------->
+  elasticsearch:
+    uris: http://localhost:9200
+
   jpa:
     properties:
       hibernate:
